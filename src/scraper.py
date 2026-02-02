@@ -503,9 +503,12 @@ class ProductScraper:
             # Inject stealth scripts
             self._inject_stealth_scripts(page)
 
-            # Navigate and wait longer for JS
+            # Navigate and wait for DOM to be ready
             logger.debug(f"Loading: {product_url}")
-            page.goto(product_url, wait_until="networkidle", timeout=60000)
+            try:
+                page.goto(product_url, wait_until="domcontentloaded", timeout=60000)
+            except PlaywrightTimeout:
+                logger.warning("Page load timeout, trying to continue anyway...")
 
             # Wait extra time for Shopify to render
             page.wait_for_timeout(5000)  # 5 seconds
